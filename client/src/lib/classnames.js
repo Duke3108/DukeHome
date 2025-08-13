@@ -1,0 +1,1 @@
+export const navItems = "rounded-md hover:bg-stone-100 px-4 py-1 text-sm cursor-pointer"
