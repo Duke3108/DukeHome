@@ -1,7 +1,9 @@
+import menu from "@/components/headers/menu";
 import navigation from "@/components/headers/Navigation";
 import { Login } from "@/components/logins";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -12,18 +14,26 @@ import {
 } from "@/components/ui/navigation-menu";
 import { navItems } from "@/lib/classnames";
 import { cn } from "@/lib/utils";
-import React, { Fragment } from "react";
+import useMeStore from "@/zustand/useMeStore";
+import { LogOut } from "lucide-react";
+import React, { Fragment, useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Header = () => {
+  const [isShowDialog, setIsShowDialog] = useState(false)
+  const { user, logout } = useMeStore()
+
+  const onCloseDialog = useCallback(() => {
+    setIsShowDialog(false)
+  },[])
   return (
-    <div className="h-24 p-4 flex shadow items-center">
+    <div className="flex items-center h-24 p-4 shadow">
       <div className="flex items-center justify-between w-full gap-6">
         <Link
         to="/"
-        className="text-5xl tracking-widest text-red-500 font-bold text-shadow"
+        className="text-5xl font-bold tracking-widest text-red-500 text-shadow"
       >
-        DUKE
+        DUKE HOME
       </Link>
       <NavigationMenu>
         <NavigationMenuList>
@@ -32,7 +42,7 @@ const Header = () => {
               {item.hasSub && (
                 <NavigationMenuItem>
                   <NavigationMenuTrigger>{item.name}</NavigationMenuTrigger>
-                  <NavigationMenuContent className="p-4 grid grid-cols-2 min-w-96">
+                  <NavigationMenuContent className="grid grid-cols-2 p-4 min-w-96">
                     {item.subs.map((subItem, subIndex) => (
                       <NavigationMenuLink
                         key={subIndex}
@@ -56,15 +66,43 @@ const Header = () => {
         </NavigationMenuList>
       </NavigationMenu>
       <div className="flex items-center gap-4">
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>Đăng nhập / Đăng ký</Button>
-          </DialogTrigger>
-          <DialogContent showCloseButton={false} className={"min-w-[700px] p-0"}>
-            <DialogTitle></DialogTitle>
-            <Login />
-          </DialogContent>
-        </Dialog>
+        {!user ? (
+          <Dialog open={isShowDialog} onOpenChange={setIsShowDialog}>
+            <DialogTrigger asChild>
+              <Button onClick={() => setIsShowDialog(true)}>Đăng nhập / Đăng ký</Button>
+            </DialogTrigger>
+            <DialogContent showCloseButton={false} className={"min-w-[800px] p-0"}>
+              <DialogHeader>
+                <DialogDescription></DialogDescription>
+                <DialogTitle></DialogTitle>
+                <Login onClose={onCloseDialog} />
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant={'dropdown'} size={'lg'}>
+                {user.fullname}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {menu.map((item, index) => (
+                <DropdownMenuItem key={index}>
+                  <Link to={item.path} className="flex items-center gap-2 text-sm font-medium">
+                  {item.icon}
+                  {item.label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuItem onClick={() => logout()} className="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <LogOut size={16} />
+                <span>Đăng xuất</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      }
         <Button variant={'outline'} size={'lg'} className="text-sm font-medium">
           Đăng tin
         </Button>

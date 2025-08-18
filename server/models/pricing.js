@@ -2,6 +2,7 @@
 const {
   Model
 } = require('sequelize');
+const { enumData } = require('../utils/constanst');
 module.exports = (sequelize, DataTypes) => {
   class Pricing extends Model {
     /**
@@ -11,12 +12,22 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+
     }
   }
   Pricing.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    name: {
+      type: DataTypes.ENUM,
+      values: enumData.pricings
+    },
+    isDisplayImmediately: DataTypes.BOOLEAN,
+    isShowDescription: DataTypes.BOOLEAN,
+    priority: DataTypes.INTEGER,
+    requireScore: DataTypes.INTEGER,
+    requireScoreNextLevel: DataTypes.INTEGER,
+    price: DataTypes.BIGINT,
+    expiredDay: DataTypes.INTEGER,
+    imageUrl: DataTypes.STRING
   }, {
     sequelize,
     modelName: 'Pricing',

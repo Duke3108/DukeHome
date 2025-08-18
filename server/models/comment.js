@@ -14,9 +14,10 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Comment.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    idUser: DataTypes.INTEGER,
+    idPost: DataTypes.INTEGER,
+    idParent: DataTypes.INTEGER,
+    content: DataTypes.TEXT
   }, {
     sequelize,
     modelName: 'Comment',

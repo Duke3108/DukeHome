@@ -1,5 +1,6 @@
 'use strict';
 /** @type {import('sequelize-cli').Migration} */
+const { enumData } = require('../utils/constanst');
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('Pricings', {
@@ -9,13 +10,32 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      firstName: {
-        type: Sequelize.STRING
+      name: {
+        type: Sequelize.ENUM,
+        values: enumData.pricings,
       },
-      lastName: {
-        type: Sequelize.STRING
+      isDisplayImmediately: {
+        type: Sequelize.BOOLEAN,
       },
-      email: {
+      isShowDescription: {
+        type: Sequelize.BOOLEAN
+      },
+      priority: {
+        type: Sequelize.INTEGER
+      },
+      requireScoreNextLevel: {
+        type: Sequelize.INTEGER
+      },
+      requireScore: {
+        type: Sequelize.INTEGER
+      },
+      price: {
+        type: Sequelize.BIGINT
+      },
+      expiredDay: {
+        type: Sequelize.INTEGER
+      },
+      imageUrl: {
         type: Sequelize.STRING
       },
       createdAt: {

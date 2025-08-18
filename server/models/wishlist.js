@@ -14,9 +14,8 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Wishlist.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    idUser: DataTypes.INTEGER,
+    idPost: DataTypes.INTEGER,
   }, {
     sequelize,
     modelName: 'Wishlist',

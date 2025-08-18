@@ -3,6 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const { connectionDatabase } = require("./configs/dbConnect");
+const initRoutes = require("./routes");
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 connectionDatabase();
+initRoutes(app)
 
 const port = process.env.PORT || 8888;
 

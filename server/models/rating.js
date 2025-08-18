@@ -14,9 +14,10 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Rating.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    idPost: DataTypes.INTEGER,
+    idUser: DataTypes.INTEGER,
+    content: DataTypes.TEXT,
+    star: DataTypes.INTEGER
   }, {
     sequelize,
     modelName: 'Rating',

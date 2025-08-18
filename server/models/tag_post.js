@@ -14,9 +14,8 @@ module.exports = (sequelize, DataTypes) => {
     }
   }
   Tag_Post.init({
-    firstName: DataTypes.STRING,
-    lastName: DataTypes.STRING,
-    email: DataTypes.STRING
+    idTag: DataTypes.INTEGER,
+    idPost: DataTypes.INTEGER
   }, {
     sequelize,
     modelName: 'Tag_Post',

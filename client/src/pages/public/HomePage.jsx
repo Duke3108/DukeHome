@@ -1,8 +1,15 @@
+import { BannerSlider } from '@/components/layouts'
+import { Search } from '@/components/searchs'
 import React from 'react'
 
 const HomePage = () => {
   return (
-    <div>HomePage</div>
+    <div className='relative'>
+      <BannerSlider />
+      <div>
+        <Search />
+      </div>
+    </div>
   )
 }
 

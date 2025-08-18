@@ -6,32 +6,66 @@ import { Form } from "@/components/ui/form";
 import { FormInput } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
+import { apiGetCredentialsFormAccessToken } from "@/apis/externals";
+import useMeStore from "@/zustand/useMeStore";
+import { apiSignInWithGoogle } from "@/apis/auth";
+import { toast } from "sonner";
+import PropTypes from 'prop-types'
 
 const formSchema = z.object({
   emailOrPhone: z.string().min(1, "Vui lòng nhập email hoặc số điện thoại"),
   fullName: z.string().min(1, "Vui lòng nhập họ và tên"),
   password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
-});
+  confirmPassword: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự"),
+}).refine((data) => {
+  const { password, confirmPassword } = data;
+  return password === confirmPassword;
+},{message: "Mật khẩu xác nhận không khớp.", path: ["confirmPassword"]});
 
-const Login = () => {
+const Login = ({onClose}) => {
   const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       emailOrPhone: "",
       fullName: "",
       password: "",
+      confirmPassword: "",
     },
+    mode: "onChange",
   });
 
   const [variant, setVariant] = useState("login");
+  const {setGoogleData, setToken} = useMeStore();
 
   const toggleVariant = () => {
     setVariant((prev) => (prev === "login" ? "register" : "login"));
   };
 
   const handleLoginByGoogle = useGoogleLogin({
-    onSuccess: tokenResponse => console.log(tokenResponse),
-    onError: error => console.error("Login Failed:", error),
+    onSuccess: async (tokenResponse) => {
+      const response = await apiGetCredentialsFormAccessToken(tokenResponse.access_token);
+      if(response.status === 200){
+        const payload = {
+          email: response.data.email,
+          fullname: response.data.name,
+          avatar: response.data.picture,
+          emailVerified: response.data.verified_email,
+        }
+        setGoogleData(payload)
+        const rs = await apiSignInWithGoogle(payload);
+        if (rs.status === 200) {
+          toast.success("Đăng nhập với Google thành công")
+          setToken(rs.data.accessToken);
+          onClose()
+        }else{
+          toast.error("Đăng nhập thất bại")
+        }
+      }
+    },
+    onError: error => {
+      toast.error("Đăng nhập thất bại")
+      console.log("Login Failed:", error);
+    },
   });
 
   return (
@@ -73,13 +107,24 @@ const Login = () => {
               name="password"
               placeholder={"Nhập mật khẩu"}
               type={"password"}
+              isLogin={variant === "login"}
             />
+            {variant === "register" && (
+              <FormInput
+              form={form}
+              label="Xác nhận Mật khẩu"
+              name="confirmPassword"
+              placeholder={"Nhập lại mật khẩu"}
+              type={"password"}
+              isLogin={false}
+            />
+            )}
             {variant === "login" ? (
-              <Button className={"w-full mt-4"} type="submit">
+              <Button className={"w-full mt-4"} type={"button"}>
                 Đăng nhập
               </Button>
             ) : (
-              <Button className={"w-full mt-4"} type="submit">
+              <Button className={"w-full mt-4"} type={"button"}>
                 Đăng ký
               </Button>
             )}
@@ -92,7 +137,7 @@ const Login = () => {
                 </p>
               </div>
             </div>
-            <Button onClick={handleLoginByGoogle} className={"w-full"} type="submit" variant={"outline"}>
+            <Button onClick={() => handleLoginByGoogle()} type={"button"} className={"w-full"} variant={"outline"}>
               <img
                 src="/svg/google.svg"
                 alt="google"
@@ -103,17 +148,16 @@ const Login = () => {
             <p className="text-sm text-center">
               <span>
                 {variant === "login"
-                  ? "Bạn chưa có tài khoản?"
-                  : "Bạn đã có tài khoản?"}
+                  ? "Bạn chưa có tài khoản? "
+                  : "Bạn đã có tài khoản? "}
               </span>
               <span
                 onClick={toggleVariant}
                 className="text-red-500 underline cursor-pointer"
               >
-                {" "}
                 {variant === "login" ? "Đăng ký" : "Đăng nhập"}
               </span>
-              <span> tại đây</span>
+              <span> tại đây.</span>
             </p>
           </form>
         </Form>
@@ -123,3 +167,6 @@ const Login = () => {
 };
 
 export default Login;
+Login.propTypes = {
+  onClose: PropTypes.func.isRequired,
+};
